@@ -1,0 +1,13 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {seed,matchParts,importCSV,createOrder,advance,impact,norm,freshness} from '../dist/engine.mjs';
+const q={text:'6205 2rs',zone:'Hingna MIDC',qty:2,category:'All categories',rate:15000,baseline:24};
+test('normalized part-code match prioritizes fresh verified exact sufficient listings',()=>{const s=seed(), r=matchParts(q,s.inventory);assert.ok(r[0].exact);assert.ok(r[0].eligible);assert.equal(r[0].mpn,'6205-2RS');assert.equal(norm(q.text),'62052RS');assert.ok(r.find(x=>x.mpn==='6205-ZZ'&&!x.exact&&!x.eligible));assert.ok(r.find(x=>x.supplier==='s5'&&x.freshness==='Stale'&&!x.eligible))});
+test('insufficient stock is never recommended',()=>{let s=seed();let r=matchParts({...q,qty:1000},s.inventory);assert.ok(r.length);assert.ok(r.every(x=>!x.sufficient&&!x.eligible))});
+test('unknown part returns no matches',()=>{assert.deepEqual(matchParts({...q,text:'ZXY9999NOMATCH'},seed().inventory),[])});
+test('CSV aliases and invalid-row handling',()=>{let r=importCSV('Part No,Description,Qty,Rate\r\n6205-2RS,"Bearing, sealed",4,400\r\nABC,Other,-1,400','s1');assert.equal(r.valid.length,1);assert.equal(r.valid[0].name,'Bearing, sealed');assert.equal(r.valid[0].condition,'Unconfirmed');assert.equal(r.errors.length,1)});
+test('reservation decrements once and cancellation restores',()=>{const s=seed(),p=matchParts(q,s.inventory)[0],o=createOrder(s,p,q);let original=s.inventory.find(x=>x.id===p.id).qty;advance(s,o.id,'Reserved');assert.equal(s.inventory.find(x=>x.id===p.id).qty,original-2);assert.throws(()=>advance(s,o.id,'Reserved'));advance(s,o.id,'Cancelled');assert.equal(s.inventory.find(x=>x.id===p.id).qty,original)});
+test('full recovery state machine and calculation',()=>{const s=seed(),p=matchParts(q,s.inventory)[0],o=createOrder(s,p,q);assert.throws(()=>advance(s,o.id,'Delivered'));for(const stage of ['Reserved','Dispatching','Delivered','Recovered'])advance(s,o.id,stage);assert.equal(o.status,'Recovered');assert.equal(impact(o).value,Math.round((24-o.eta/60)*15000));assert.ok(o.completed)});
+test('concurrent reservations cannot oversell demo stock',()=>{const s=seed(),p=matchParts(q,s.inventory)[0],request={...q,qty:p.qty};let a=createOrder(s,matchParts(request,s.inventory).find(x=>x.id===p.id),request),b=createOrder(s,matchParts(request,s.inventory).find(x=>x.id===p.id),request);advance(s,a.id,'Reserved');assert.throws(()=>advance(s,b.id,'Reserved'),/Insufficient/);});
+
+test('longer part number with extra suffix is never treated as exact',()=>{const r=matchParts({...q,text:'6205-2RS-C3'},seed().inventory);assert.ok(r.length);assert.ok(r.every(x=>!x.exact&&!x.eligible));});
