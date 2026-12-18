@@ -1,0 +1,38 @@
+✔ normalized part-code match prioritizes fresh verified exact sufficient listings (7.798334ms)
+✔ insufficient stock is never recommended (2.536807ms)
+✔ unknown part returns no matches (3.010517ms)
+✔ CSV aliases and invalid-row handling (2.667572ms)
+✔ reservation decrements once and cancellation restores (11.202841ms)
+✔ full recovery state machine and calculation (2.284133ms)
+✔ concurrent reservations cannot oversell demo stock (7.307752ms)
+✔ longer part number with extra suffix is never treated as exact (0.578467ms)
+✔ deadline plan beats late single supplier without exceeding availability (11.634773ms)
+✔ no individual supplier can satisfy 20 units; multi supplier can (1.560342ms)
+✔ unfillable request refuses unsafe or incomplete plan (1.1384ms)
+✔ strict deadline rejects otherwise feasible late route (2.073907ms)
+✔ wrong spec is excluded even if exact part code (1.097833ms)
+✔ stale, unverified and used exact parts excluded (1.262122ms)
+✔ unknown price, unknown spec, and invalid quantity not allocated (1.918806ms)
+✔ format tolerance does not erase safety critical punctuation (4.320158ms)
+✔ partial confirmation blocks dispatch and recovery (14.633649ms)
+✔ verification cannot be skipped (3.044361ms)
+✔ held stock decrements exactly once and repeat hold rejected (2.152054ms)
+✔ decline releases held stock and replan excludes supplier (2.616967ms)
+✔ cancel releases all held stock (6.211582ms)
+✔ changed inventory rejects reservation without decrement (3.13433ms)
+✔ changed price rejects reservation (2.349545ms)
+✔ stale plan cannot open when availability changes (1.789413ms)
+✔ two plans cannot oversell one inventory lot (9.393491ms)
+✔ full recovery requires every delivery and final technician verification (1.512512ms)
+✔ invalid or noninteger constraints rejected (0.450948ms)
+✔ brute-force quantity assignments agree with optimizer on 27 small-network quantities and deadlines (11.975493ms)
+✔ duplicate CSV stock rows cannot inflate network capacity (3.086289ms)
+✔ committed stock cannot be edited until plan released (1.959402ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 846.61668
